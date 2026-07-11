@@ -1,0 +1,42 @@
+# python code for calculating %
+import re
+import matplotlib.pyplot as plt
+
+files = ["./run1.txt", "./run2.txt", "./run3.txt"]
+
+sparsity_values = []
+
+for file in files:
+    with open(file, "r", encoding='utf-16') as f:
+        text = f.read()
+    text = text.lstrip('\ufeff')  # Remove BOM if present
+    print(f"Text from {file}: {repr(text)}")
+
+    total = int(re.search(r"Total \s*=\s*(\d+)", text).group(1))
+    zeros = int(re.search(r"Zeros \s*=\s*(\d+)", text).group(1))
+
+    sparsity = (zeros / total) * 100
+    sparsity_values.append(sparsity)
+
+# Calculate average sparsity
+avg_sparsity = sum(sparsity_values) / len(sparsity_values)
+
+print("\n===== Sparsity Results =====")
+for i,s in enumerate(sparsity_values):
+    print(f"Run {i+1}: {s:.2f}%")
+
+print(f"\nAverage Sparsity: {avg_sparsity:.2f}%")
+
+# Plot graph
+runs = ["Run1","Run2","Run3","Average"]
+values = sparsity_values + [avg_sparsity]
+
+plt.bar(runs, values)
+
+plt.title("Average Sparsity from Icarus Simulation")
+plt.ylabel("Sparsity (%)")
+
+for i,v in enumerate(values):
+    plt.text(i, v+0.5, f"{v:.1f}%", ha='center')
+
+plt.show()
